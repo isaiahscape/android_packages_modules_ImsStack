@@ -55,4 +55,6 @@
     -->
     <string-array name="config_carrier_config_device_to_device_family_map" translatable="false">
     </string-array>
+    <bool name="config_imsstack_emergency_mmtel_feature">true</bool>
+    <bool name="config_imsstack_rcs_feature">true</bool>
 </resources>
