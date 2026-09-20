@@ -352,6 +352,23 @@ PUBLIC VIRTUAL void AosRegistration::Destroy()
     SetState(STATE_OFFLINE);
 }
 
+PUBLIC VIRTUAL void AosRegistration::DestroyLocalTransport()
+{
+    if (m_objIpa.IsNoneAddress())
+    {
+        A_IMS_TRACE_I(REGID, "DestroyLocalTransport :: local IP is unavailable", 0, 0, 0);
+        return;
+    }
+
+    ISipTransportHelper* piHelper = SipFactory::GetTransportHelper(m_nSlotId);
+    if (piHelper != IMS_NULL)
+    {
+        A_IMS_TRACE_I(REGID, "DestroyLocalTransport :: local IP (%s)",
+                m_objIpa.ToString().GetStr(), 0, 0);
+        piHelper->DestroyAllSockets(0, m_objIpa);
+    }
+}
+
 PUBLIC VIRTUAL void AosRegistration::SetListener(IN IAosRegistrationListener* piRegListener)
 {
     m_piListener = piRegListener;
@@ -3672,6 +3689,17 @@ PROTECTED VIRTUAL void AosRegistration::ProcessIpcanChanged()
     if (GetState() == STATE_REGISTERED)
     {
         SetReregFailureReportOnIpcanChangeRequired(IMS_TRUE);
+    }
+
+    if (GetState() == STATE_REGISTERING && !IsImsCall())
+    {
+        // The in-flight REGISTER still owns a transport on the previous access. Waiting for the
+        // transaction to finish can keep initial registration blocked until Timer F expires.
+        A_IMS_TRACE_I(REGID, "ProcessIpcanChanged :: restart in-flight initial registration", 0,
+                0, 0);
+        DestroyLocalTransport();
+        ProcessReinitiate();
+        return;
     }
 
     Update(GET_N_CONFIG(m_nSlotId)->IsIgnoreRetryTimerOnIpcanChange());
