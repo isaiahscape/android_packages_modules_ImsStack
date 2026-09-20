@@ -70,10 +70,7 @@ android_library {
         "imsstack-framework",
         "imsstack-prebuilt",
         "libphonenumber",
-    ] + select(soong_config_variable("imsstack_namespace", "use_carrier_config_ext"), {
-        "true": ["imsstack-carrier-config-ext"],
-        default: [],
-    }),
+    ],
     libs: [
         "framework-annotations-lib",
         "telephony-common",
