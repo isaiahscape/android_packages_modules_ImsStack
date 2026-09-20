@@ -643,8 +643,8 @@ PROTECTED VIRTUAL void AosHandleMtc::ProcessNetworkChanged()
 
 PROTECTED VIRTUAL void AosHandleMtc::ReevaluateCapabilities()
 {
-    IMS_BOOL bIsVoiceCapable =
-            IsCapabilityExistedForNetworkType(m_nNetworkType, AosCapability::VOICE);
+    IMS_BOOL bIsVoiceCapable = IsCapabilityExistedForNetworkTypeWithNrFallback(
+            m_nNetworkType, AosCapability::VOICE);
     IMS_BOOL bIsVideoCapable =
             IsCapabilityExistedForNetworkType(m_nNetworkType, AosCapability::VIDEO);
     IMS_BOOL bIsTextCapable =

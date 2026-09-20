@@ -192,7 +192,8 @@ PROTECTED VIRTUAL void AosHandleMts::ReevaluateCapabilities()
     else
     {
         ProcessBlock(BLOCK_SMS_CAPABILITY,
-                !IsCapabilityExistedForNetworkType(m_nNetworkType, AosCapability::SMS), IMS_FALSE);
+                !IsCapabilityExistedForNetworkTypeWithNrFallback(
+                        m_nNetworkType, AosCapability::SMS), IMS_FALSE);
     }
 }
 
