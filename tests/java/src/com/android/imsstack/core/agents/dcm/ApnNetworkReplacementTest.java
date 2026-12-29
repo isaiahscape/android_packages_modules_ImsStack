@@ -21,19 +21,22 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
 
 import android.net.LinkAddress;
 import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.Message;
 import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
 
+import com.android.imsstack.ContextFixture;
+import com.android.imsstack.base.TestAppContext;
 import com.android.imsstack.core.agents.dcmif.DcConstants;
+import com.android.imsstack.core.agents.dcmif.EApnType;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -46,24 +49,27 @@ import java.util.Map;
 @RunWith(AndroidTestingRunner.class)
 @TestableLooper.RunWithLooper
 public class ApnNetworkReplacementTest {
-    private final Network mOld = new Network(100);
-    private final Network mNew = new Network(101);
+    private final Network mOld = mock(Network.class);
+    private final Network mNew = mock(Network.class);
     private final List<Integer> mEvents = new ArrayList<>();
     private final Map<Network, LinkProperties> mProperties = new HashMap<>();
     private Apn.ImsNetworkCallback mCallback;
     private TestableLooper mLooper;
-    private Handler mHandler;
+    private TestAppContext mTestAppContext;
+    private Apn mApn;
 
     @Before
-    public void setUp() {
+    public void setUp() throws Exception {
         mLooper = TestableLooper.get(this);
-        mHandler = new Handler(Looper.myLooper()) {
+        mTestAppContext = new TestAppContext(new ContextFixture().getTestDouble());
+        mTestAppContext.setUp();
+        mApn = new Apn(mTestAppContext.getContext(), 0, EApnType.IMS) {
             @Override
             public void handleMessage(Message message) {
                 mEvents.add(message.what);
             }
         };
-        mCallback = new Apn.ImsNetworkCallback(DcConstants.TYPE_IMS, mHandler) {
+        mCallback = new Apn.ImsNetworkCallback(DcConstants.TYPE_IMS, mApn) {
             @Override
             protected void cacheLinkProperties(Network network) {
                 mCachedLinkProperties = mProperties.get(network);
@@ -71,6 +77,12 @@ public class ApnNetworkReplacementTest {
         };
         mProperties.put(mOld, properties("ipsec0", "192.0.2.10/24"));
         mProperties.put(mNew, properties("rmnet_data1", "192.0.2.20/24"));
+    }
+
+    @After
+    public void tearDown() throws Exception {
+        mApn.removeCallbacksAndMessages(null);
+        mTestAppContext.tearDown();
     }
 
     private LinkProperties properties(String iface, String address) {

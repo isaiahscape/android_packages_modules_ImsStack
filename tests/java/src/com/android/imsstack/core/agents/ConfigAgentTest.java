@@ -90,6 +90,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Set;
 
 @RunWith(AndroidTestingRunner.class)
@@ -461,8 +462,14 @@ public class ConfigAgentTest {
                 mTestAppContext.getSystemServiceProxy(CarrierConfigManagerProxy.class);
         doAnswer(i -> {
             PersistableBundle result = new PersistableBundle(platform);
-            Object[] args = i.getRawArguments();
-            Set<String> requested = Set.of((String[]) args[1]);
+            Set<String> requested = new HashSet<>();
+            for (Object arg : i.getArguments()) {
+                if (arg instanceof String[]) {
+                    requested.addAll(Arrays.asList((String[]) arg));
+                } else if (arg instanceof String) {
+                    requested.add((String) arg);
+                }
+            }
             for (String key : platform.keySet()) {
                 if (!requested.contains(key)) {
                     result.remove(key);
