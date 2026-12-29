@@ -616,6 +616,12 @@ public class DcNetWatcher implements IDcNetWatcher {
             return ImsEventDef.IMS_LTE_INFO_COMBINED_ATTACHED;
         }
 
+        // Some radio HALs don't report the attach result. Treating it as EPS only would
+        // wrongly rule out circuit-switched fallback.
+        if (attachResult == DataSpecificRegistrationInfo.LTE_ATTACH_TYPE_UNKNOWN) {
+            return ImsEventDef.IMS_LTE_INFO_UNKNOWN;
+        }
+
         return ImsEventDef.IMS_LTE_INFO_EPS_ONLY_ATTACHED;
     }
 
