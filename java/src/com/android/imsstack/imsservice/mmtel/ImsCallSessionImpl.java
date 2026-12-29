@@ -1731,7 +1731,10 @@ public class ImsCallSessionImpl extends ImsCallSessionImplBase {
         // A local terminate request or an initiating callback means Telephony
         // already owns a normal connection. Complete it through
         // callSessionTerminated(), even if no progressing callback followed.
-        if (mLocalTerminationRequested || mInitiatingCallbackSent) {
+        // A circuit-switched retry is the exception: Telephony only redials when
+        // the start failure is reported.
+        if (mLocalTerminationRequested || (mInitiatingCallbackSent
+                && reasonInfo.getCode() != ImsReasonInfo.CODE_LOCAL_CALL_CS_RETRY_REQUIRED)) {
             return FinalCallEndCallback.TERMINATED;
         }
 

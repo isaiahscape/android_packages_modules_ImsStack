@@ -1358,6 +1358,27 @@ public class ImsCallSessionImplTest extends ImsStackTest {
     }
 
     @Test
+    public void testCsRetryAfterInitiatingNotifiesStartFailed() {
+        CallReasonInfo callReasonInfo = new CallReasonInfo(
+                CallReasonInfo.CODE_LOCAL_CALL_CS_RETRY_REQUIRED,
+                ImsReasonInfo.EXTRA_CODE_CALL_RETRY_SILENT_REDIAL, "");
+        mCallDetails.set(mCallDetails.TELEPHONY_LISTENING);
+        mCallDetails.set(mCallDetails.MO);
+
+        mImsCallSession.getCallListenerProxy().onCallInitiating(
+                mMockMtcCall, mMockCallInfo, mMockMediaInfo);
+        mImsCallSession.getCallListenerProxy().onCallStartFailed(
+                mMockMtcCall, callReasonInfo);
+
+        verify(mMockImsCallSessionCallback).invokeStartFailed(
+                eq(mImsCallSession),
+                argThat(reasonInfo -> reasonInfo.getCode()
+                        == ImsReasonInfo.CODE_LOCAL_CALL_CS_RETRY_REQUIRED));
+        verify(mMockImsCallSessionCallback, never()).invokeTerminated(
+                eq(mImsCallSession), any(ImsReasonInfo.class));
+    }
+
+    @Test
     public void testOnCallTerminated() {
         CallReasonInfo mockCallReasonInfo = Mockito.mock(CallReasonInfo.class);
         MtcCall mockMtcCall = Mockito.mock(MtcCall.class);
